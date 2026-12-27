@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" class="m-enter">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f1e9db">
+<title>Catalyst</title>
+<link rel="icon" type="image/svg+xml" href="icons/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,300..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/study.css">
+<link rel="stylesheet" href="css/timers.css">
+<link rel="stylesheet" href="css/practice.css">
+<link rel="stylesheet" href="css/chapters.css">
+<script>(function(){var d=document.documentElement;setTimeout(function(){d.classList.remove('m-enter')},1400);try{var s=JSON.parse(localStorage.getItem('sd.look')||localStorage.getItem('sd.state')||'{}').settings||{},t=s.theme,dk=matchMedia('(prefers-color-scheme: dark)').matches;d.dataset.theme=t&&t!=='auto'?t:(dk?'dark':'light');d.dataset.size=s.size||'m';if(s.motion==='off')d.dataset.motion='off';if(s.side==='off')d.classList.add('side-off');}catch(e){}})()</script>
+</head>
+<body>
+  <aside id="side" class="side" aria-label="Main"></aside>
+
+  <main class="main">
+    <div id="mtop" class="mtop"></div>
+    <div id="head"></div>
+    <!-- persistent: the sky never reloads when the screen re-renders -->
+    <section id="skywrap" class="sky card" aria-label="Live sky"><iframe id="sky" title="Live sky"></iframe></section>
+    <div id="main"></div>
+  </main>
+
+  <button id="sideopen" class="side-open glass" data-act="side" aria-label="Show sidebar" title="Show sidebar"></button>
+  <nav id="tabbar" class="tabbar" aria-label="Tabs"></nav>
+
+  <div id="toasts" aria-live="polite"></div>
+  <div id="modal" class="modal" role="dialog" aria-modal="true"><div id="modal-body" class="sheet-m glass"></div></div>
+
+  <script>window.App = {};</script>
+  <script src="js/syllabus.js"></script>
+  <script src="content/learn/index.js"></script>
+  <script src="content/learn/compliance.js"></script>
+  <script src="content/learn/drafting.js"></script>
+  <script src="content/learn/esg.js"></script>
+  <script src="content/learn/smcf.js"></script>
+  <script src="content/learn/crvi.js"></script>
+  <script src="content/learn/ifsca.js"></script>
+<script src="content/learn/csr.js"></script>
+  <script src="content/learn/ibc.js"></script>
+  <script src="content/acts/index.js"></script>
+  <script src="content/practice/index.js"></script>
+  <script src="content/practice/esg.js"></script>
+  <script src="content/practice/esg-write.js"></script>
+  <script src="content/practice/drafting.js"></script>
+  <script src="content/practice/drafting-write.js"></script>
+  <script src="content/practice/compliance.js"></script>
+  <script src="content/practice/compliance-write.js"></script>
+  <script src="content/practice/ifsca.js"></script>
+  <script src="content/practice/ifsca-write.js"></script>
+  <script src="content/practice/crvi.js"></script>
+  <script src="content/practice/crvi-write.js"></script>
+  <script src="content/practice/ibc.js"></script>
+  <script src="content/practice/ibc-write.js"></script>
+  <script src="content/practice/smcf.js"></script>
+  <script src="content/practice/smcf-write.js"></script>
+  <script src="content/practice/pyq.js"></script>
+  <script src="content/practice/sources.js"></script>
+  <script src="js/prime.js"></script>
+  <script src="js/merge.js"></script>
+  <script src="js/store.js"></script>
+  <!-- the progress is read from the browser's database first; the app's own scripts run after it, in this order -->
+  <script>(function(){
+    var list = 'mastery rules timing pixel app study learn sections auto options star practice chapters drafts papers achievements dashboard live lock cloud rivalry'.split(' ');
+    list.forEach(function (n) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = 'js/' + n + '.js'; document.head.appendChild(l); });
+    Store.ready.then(function () { list.forEach(function (n, i) {
+      var s = document.createElement('script'); s.async = false; s.src = 'js/' + n + '.js';
+      if (i === list.length - 1) s.onload = function () { App.boot(); Cloud.start(); };
+      document.body.appendChild(s);
+    }); });
+  })()</script>
+</body>
+</html>
