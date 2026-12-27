@@ -26,6 +26,7 @@
     practice: 'M15.5 4.5l4 4L9 19H5v-4L15.5 4.5Z',
     review: 'M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4M12 8v4l3 2',
     achievements: 'M8 4h8v5a4 4 0 0 1-8 0V4Zm-3 1h3v3a3 3 0 0 1-3-3Zm14 0h-3v3a3 3 0 0 0 3-3ZM12 13v4m-4 3h8',
+    rivalry: 'M8 4.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4ZM2.5 19c.3-3.4 2.4-5.4 5.5-5.4s5.2 2 5.5 5.4M15 5.1a3.2 3.2 0 0 1 0 5.8M17 13.9c2.6.5 4.2 2.3 4.5 5.1',
     settings: 'M4 7h10M18 7h2M4 17h4M12 17h8M14 5v4M8 15v4',
     search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm9 16-4-4',
     flame: 'M12 3s5 4.5 5 9.5A5 5 0 0 1 7 12.5C7 9 10 8 10 5.5c1 1 2 2 2 3.5 1-1.5 0-4 0-6Z',
@@ -76,7 +77,7 @@
   let view = 'today', arg = null, lastKey = null;
   const VIEWS = {};
   App.ACT = App.ACT || {};
-  const NAV = [['today', 'Today'], ['study', 'Study'], ['learn', 'Learn'], ['practice', 'Practice'], ['review', 'Review'], ['dashboard', 'Dashboard'], ['achievements', 'Achievements'], ['settings', 'Settings']];
+  const NAV = [['today', 'Today'], ['study', 'Study'], ['learn', 'Learn'], ['practice', 'Practice'], ['review', 'Review'], ['dashboard', 'Dashboard'], ['rivalry', 'Rivalry'], ['achievements', 'Achievements'], ['settings', 'Settings']];
   function go(v, a) { view = v; arg = a || null; window.scrollTo(0, 0); render(); }
   const reviewN = () => Object.keys(S.review).length;
 
@@ -97,6 +98,7 @@
   // phone: a frosted top bar carries what the tab bar has no room for
   const mtop = () => `<div class="brand"><span class="mark" role="img" aria-label="Catalyst"></span><b>Catalyst</b></div><span class="lvl-chip">Level ${R.level()}</span>
     <button class="iconbtn" data-act="jump" aria-label="Search">${icon('search')}</button>
+    <button class="iconbtn" data-go="rivalry" aria-label="Rivalry" ${view === 'rivalry' ? 'aria-current="page"' : ''}>${icon('rivalry')}</button>
     <button class="iconbtn" data-go="achievements" aria-label="Achievements" ${view === 'achievements' ? 'aria-current="page"' : ''}>${icon('achievements')}</button>
     <button class="iconbtn" data-go="settings" aria-label="Settings" ${view === 'settings' ? 'aria-current="page"' : ''}>${icon('settings')}</button>`;
   // phone: six tabs, docked and solid like Ascension's (17 Dec 2026); Dashboard is "Stats" here
@@ -109,6 +111,7 @@
     $('#side').innerHTML = nav();
     $('#mtop').innerHTML = mtop();
     $('#tabbar').innerHTML = tabbar();
+    if (view === 'rivalry' && $('#rv')) return;   // the page inside goes on as it is
     const isToday = !VIEWS[view] || view === 'today';
     $('#head').innerHTML = isToday ? todayHead() : '';
     $('#skywrap').hidden = !(view === 'study' && !arg);   // the sky lives on Study
@@ -294,6 +297,9 @@
         ${S.running ? '' : `<button class="btn small ${dn ? 'ghost' : ''}" data-act="start" data-ch="${ch.id}">${icon('play')}${dn ? 'Revise' : 'Study'}</button>`}</li>`;
     }).join('')}</ul></section>`;
   }
+
+  /* ================= RIVALRY: the scoreboard for two, a page of its own in rivalry/ ================= */
+  VIEWS.rivalry = () => '<iframe id="rv" title="Rivalry" src="rivalry/index.html"></iframe>';
 
   /* ================= SETTINGS ================= */
   const seg = (k, cur, opts, sw) => `<div class="seg" data-seg="${k}">${opts.map(([v, l]) => `<button class="${String(cur) === String(v) ? 'on' : ''}" data-act="set" data-k="${k}" data-v="${v}">${sw ? `<i class="sw sw-${v}"></i>` : ''}${l}</button>`).join('')}</div>`;

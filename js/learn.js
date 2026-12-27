@@ -491,7 +491,7 @@
   });
 
   /* ---------- Ctrl K: actions, pages, subjects, chapters and topics ---------- */
-  const PAGES = [['today', 'Today'], ['study', 'Study'], ['learn', 'Learn'], ['practice', 'Practice'], ['review', 'Review'], ['dashboard', 'Dashboard'], ['achievements', 'Achievements'], ['settings', 'Settings']];
+  const PAGES = [['today', 'Today'], ['study', 'Study'], ['learn', 'Learn'], ['practice', 'Practice'], ['review', 'Review'], ['dashboard', 'Dashboard'], ['rivalry', 'Rivalry'], ['achievements', 'Achievements'], ['settings', 'Settings']];
   function actions() {
     const tod = topicOfDay(), rv = Object.keys(S.review).length, out = [];
     if (S.running) out.push({ l: 'Stop the running session', g: 'Timer', ic: 'stop', run: () => App.go('today') });

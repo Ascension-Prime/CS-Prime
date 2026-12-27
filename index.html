@@ -14,6 +14,10 @@
 <link rel="stylesheet" href="css/timers.css">
 <link rel="stylesheet" href="css/practice.css">
 <link rel="stylesheet" href="css/chapters.css">
+<link rel="stylesheet" href="css/login.css">
+<script>/* the sample (demo.js): this window keeps nothing, so made-up progress never mixes with real progress */
+if(/[?&]sample\b/.test(location.search)&&parent!==window){window.SAMPLE=1;(function(){var m={},look='sd.look';try{var v=localStorage.getItem(look);if(v)m[look]=v}catch(e){}
+Object.defineProperty(window,'localStorage',{value:{getItem:function(k){return k in m?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]}}})})()}</script>
 <script>(function(){var d=document.documentElement;setTimeout(function(){d.classList.remove('m-enter')},1400);try{var s=JSON.parse(localStorage.getItem('sd.look')||localStorage.getItem('sd.state')||'{}').settings||{},t=s.theme,dk=matchMedia('(prefers-color-scheme: dark)').matches;d.dataset.theme=t&&t!=='auto'?t:(dk?'dark':'light');d.dataset.size=s.size||'m';if(s.motion==='off')d.dataset.motion='off';if(s.side==='off')d.classList.add('side-off');}catch(e){}})()</script>
 </head>
 <body>
@@ -67,11 +71,11 @@
   <script src="js/store.js"></script>
   <!-- the progress is read from the browser's database first; the app's own scripts run after it, in this order -->
   <script>(function(){
-    var list = 'mastery rules timing pixel app study learn sections auto options star practice chapters drafts papers achievements dashboard live lock cloud rivalry'.split(' ');
+    var list = 'mastery rules timing pixel app study learn sections auto options star practice chapters drafts papers achievements dashboard live host login lock cloud rivalry'.split(' ');
     list.forEach(function (n) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = 'js/' + n + '.js'; document.head.appendChild(l); });
     Store.ready.then(function () { list.forEach(function (n, i) {
       var s = document.createElement('script'); s.async = false; s.src = 'js/' + n + '.js';
-      if (i === list.length - 1) s.onload = function () { App.boot(); Cloud.start(); };
+      if (i === list.length - 1) s.onload = function () { App.boot(); Cloud.start(); if (window.SAMPLE) { var x = document.createElement('script'); x.src = 'js/sample.js'; document.body.appendChild(x); } };
       document.body.appendChild(s);
     }); });
   })()</script>

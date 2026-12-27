@@ -6,7 +6,7 @@
   const URL_ = (window.PRIME || {}).url || '', PUB = (window.PRIME || {}).key || '';   // js/prime.js
   const SITE = (window.PRIME || {}).site || '', CK = 'sd.cloud', PK = 'sd.cloud.pkce', EVERY = 5 * 60000;
   const { esc, icon, toast } = App.h;
-  const web = location.protocol !== 'file:' && !!URL_;
+  const web = location.protocol !== 'file:' && !!URL_ && !window.SAMPLE;
 
   // { uid, email, access, refresh, exp, epoch, dev, n, sync, at, stop } — dev, n: this browser's name and upload number.
   // The online version last combined here is Store.tag { rev, uid }: it is saved in one piece with the progress itself
@@ -53,19 +53,19 @@
     const q = new URLSearchParams(location.search), code = q.get('code'), v = localStorage.getItem(PK);
     if (!v || !(code || q.get('error'))) return;
     localStorage.removeItem(PK); history.replaceState(null, '', location.pathname);
-    App.go('settings');
-    if (!code) return toast('Google login was not finished', 'close');
+    if (!code) return Login.note(/not registered/i.test(q.get('error_description') || '') ? 'not registered' : 'Google login was not finished. Please try again.');
     busy = 'Logging in…'; draw();
     try {
       const t = await post('/auth/v1/token?grant_type=pkce', { auth_code: code, code_verifier: v });
-      if (get().uid !== t.user.id) { localStorage.removeItem(CK); await kv('readwrite', s => s.clear()); }   // another account: forget what was sent before
+      const was = get().uid;
+      if (was && was !== t.user.id) { Merge.pour(window.S, Store.blank()); await Store.flush(); App.go('today'); }   // someone else on this browser: their progress is their own, and stays online
+      if (was !== t.user.id) { localStorage.removeItem(CK); await kv('readwrite', s => s.clear()); }   // another account: forget what was sent before
       keep(t); put({ uid: t.user.id, email: t.user.email, stop: get().stop === 'locked' ? 'locked' : null });   // only the backend opens a locked app
-      toast('Logged in');
-    } catch (e) { toast('Login did not work. Please try again.', 'close'); }
+    } catch (e) { busy = ''; return Login.note('Login did not work. Please try again.'); }
     busy = ''; draw();
   }
-  function logout() {
-    const a = get().access; put({ access: null, refresh: null }); draw(); toast('Logged out. Your progress here is unchanged.');
+  function logout(quiet) {
+    const a = get().access; put({ access: null, refresh: null }); draw(); if (!quiet) { toast('Logged out. Your progress here is unchanged.'); Login.check(); }
     if (a) fetch(URL_ + '/auth/v1/logout?scope=local', { method: 'POST', headers: { apikey: PUB, Authorization: 'Bearer ' + a } }).catch(() => {});
   }
 
@@ -115,7 +115,7 @@
   let busy = '', failed = '', running = null, lastPull = 0, pull = false;
   async function sync() {
     let c = get(), joining = false;
-    if (!c.refresh || c.stop === 'paused') return;
+    if (!c.refresh || c.stop === 'paused' || !HOST.joined()) return;
     if (!c.dev) c = put({ dev: Store.uid('d') });
     if (c.epoch == null) { await rpc('rv_join', { p_app: 'cspro', p_name: String(S.profile.name || '').trim().slice(0, 40) || 'Learner' }); joining = true; }
     for (let i = 0; i < 5; i++) {
@@ -147,7 +147,7 @@
     if (!web || running) return running;
     const go = async () => {
       try { await sync(); failed = ''; if (asked) { const c = get(); toast(c.stop ? 'Sync is paused' : 'Everything is in sync', c.stop ? 'close' : 'check'); } }
-      catch (e) { failed = e.old ? 'old' : e.out ? '' : 'net'; if (asked) toast(e.out ? 'Please log in again' : e.old ? 'Refresh the page first' : 'Could not sync just now', 'close'); }
+      catch (e) { failed = e.old ? 'old' : e.out ? '' : 'net'; if (e.out) Login.check(); if (asked) toast(e.out ? 'Please log in again' : e.old ? 'Refresh the page first' : 'Could not sync just now', 'close'); }
     };
     if (asked) { busy = 'Syncing…'; draw(); }
     // one tab at a time
@@ -204,10 +204,10 @@
   }
   function draw() { const n = document.getElementById('cloudCard'); if (n) n.outerHTML = card(); }
 
-  Object.assign(App.ACT, { 'cl-down': download, 'cl-in': login, 'cl-out': logout, 'cl-copy': () => copy(true) });
+  Object.assign(App.ACT, { 'cl-down': download, 'cl-in': login, 'cl-out': () => logout(), 'cl-copy': () => copy(true) });
   // js/rivalry.js: the account's id, once this browser's progress is in step with the online one
   const ready = () => { const c = get(); return web && c.refresh && !c.stop && c.at ? c.uid : null; };
-  window.Cloud = { card, copy, rpc, ready };
+  window.Cloud = { card, copy, rpc, ready, me: get, token, login, logout };
   // a save that failed stays on screen until one works again
   const warn = () => {
     const n = document.getElementById('unsaved'); if (!Store.failed) return n && n.remove(); if (n) return;
@@ -218,7 +218,8 @@
     warn();
     if (!web) return;
     if (Store.fresh && get().dev) put({ sent: null, dev: null });   // lost, not deleted: bring it back rather than empty the other devices
-    await back(); copy();
+    await back(); if (get().refresh) Login.check(); copy();
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
     let was = Store.text();   // changes go up within a minute; the others' changes are looked for every five
     live.check();
     setInterval(() => { live.check(); const now = Store.text(); if (now !== was || Date.now() - lastPull > EVERY) { was = now; copy(); } }, 60000);

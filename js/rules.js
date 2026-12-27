@@ -119,7 +119,7 @@
     const lostPurple = purple + perfLost - wonBack;
     const left = Math.max(0, R.HEARTS - lostPurple - red);
     return { left, red, lostPurple, perfLost, wonBack, required: sundays.length,
-             frozen: left === 0 || red >= R.RED_MAX };   // deletion + master-password unlock: technical stage
+             frozen: left === 0 || red >= R.RED_MAX };
   }
 
   /* ---------- session type, up next ---------- */

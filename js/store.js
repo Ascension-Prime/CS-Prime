@@ -110,9 +110,10 @@
   const filled = o => { const b = blank(); o.settings = Object.assign(b.settings, o.settings || {}); return Object.assign(b, o); };
   const xp = id => window.App && App.achXp ? App.achXp(id) : 0;
 
+  const SAMPLE = !!window.SAMPLE;     // demo.js: made-up progress, never read from or written to this browser
   async function load() {
     let rec = null, bad = [], move = false;
-    try { rec = await readRec(); } catch (e) {}
+    if (!SAMPLE) try { rec = await readRec(); } catch (e) {}
     const read = text => { try { return parseState(text); } catch (e) { bad.push(text); return null; } };
     let o = rec && read(rec.data);
     if (rec) { seq = rec.seq; tag = o ? rec.tag : null; }
@@ -137,7 +138,7 @@
 
   // another tab saved since this one last looked: join both, so neither tab undoes the other
   const join = rec => { Merge.pour(window.S, Merge.states(JSON.parse(seen), Merge.copy(window.S), parseState(rec.data), xp)); };
-  const tell = window.BroadcastChannel ? new BroadcastChannel('sd.state') : null;
+  const tell = window.BroadcastChannel && !window.SAMPLE ? new BroadcastChannel('sd.state') : null;
   const spareCopy = () => ls.set(LAST, JSON.stringify({ seq, tag: nextTag === ONLINE ? tag : nextTag, data: JSON.stringify(window.S) }));
 
   function status(ok) { if (failed === !ok) return; failed = !ok; dispatchEvent(new CustomEvent('sd-save', { detail: ok })); }
@@ -198,7 +199,7 @@
     Object.entries(SYLLABUS.electives || {}).forEach(([p, ids]) => ids.forEach(id => { if (id !== (pick[p] || ids[0])) off.add(id); }));
     SYLLABUS.courses = SYLLABUS.all.filter(c => !off.has(c.id));
   }
-  window.Store = { save, flush, today, addDays, weekday, dayOf, dstr, parse, uid, VERSION, blank, upgrade, settle, take, mark, hold: false,
+  window.Store = { save, flush, today, addDays, weekday, dayOf, dstr, parse, uid, VERSION, blank, upgrade, settle, take, mark, hold: SAMPLE,
     text: () => seen, get tag() { return nextTag === ONLINE ? tag : nextTag; }, get fresh() { return fresh; }, get failed() { return failed; } };
   Store.ready = load();   // index.html starts the rest of the app once this is done
 })();
