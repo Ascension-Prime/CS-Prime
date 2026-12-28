@@ -57,11 +57,13 @@ window.Login = (() => {
     const b = e.target.closest('[data-lg]'); if (!b || b.disabled) return;
     const a = b.dataset.lg; why = '';
     if (a === 'login' && !LIVE) { localStorage.setItem(IN, '1'); return check(); }
-    if (a === 'login') { b.disabled = true; b.lastChild.textContent = 'Opening Google…'; try { await Cloud.login(); } catch (x) { note('Google login could not be opened. Please try again.'); } return; }
+    if (a === 'login') { b.disabled = true; b.lastChild.textContent = 'Opening Google…'; try { if (!await ready()) return note('Login isn’t open yet.'); await Cloud.login(); } catch (x) { note('Google login could not be opened. Please try again.'); } return; }
     if (a === 'other') { Cloud.logout(true); return Cloud.login(); }
     if (a === 'again') { show('wait'); return check(); }
     if (a === 'tour') { b.disabled = true; if (!window.Demo) await new Promise(ok => { const s = document.createElement('script'); s.src = BASE + 'demo.js'; s.onload = s.onerror = ok; document.head.appendChild(s); }); b.disabled = false; if (window.Demo) Demo.open(box); else note('The sample could not be opened. Check the internet and try again.'); }
   }
+  // is Google login switched on in the backend?
+  const ready = async () => { const r = await fetch(PRIME.url + '/auth/v1/settings', { headers: { apikey: PRIME.key } }); if (!r.ok) throw new Error('HTTP ' + r.status); return !!((await r.json()).external || {}).google; };
   function join(e) {
     e.preventDefault(); const n = q('#lg-nm').value.trim(), m = q('.lg-err');
     if (!n) { m.textContent = 'Enter your name.'; return q('#lg-nm').focus(); }

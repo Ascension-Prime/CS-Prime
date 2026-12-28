@@ -16,4 +16,6 @@ css/, sky/, icons/   looks
 tests/               node --test tests/
 ```
 
+Published by Cloudflare Pages on every push to `main`; `_headers` holds the page rules.
+
 Without an address in `js/prime.js` the login button opens the app only on this computer (localhost), and Rivalry shows a made-up pair. Once there is an address, both use it. The backend answers `rv_load_progress` with `not registered` for an address that is not on the list and `not a member` for one that has not joined yet.
